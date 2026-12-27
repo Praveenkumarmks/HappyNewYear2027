@@ -89,9 +89,10 @@ body{position:relative;z-index:0;background:radial-gradient(ellipse at 50% 0,var
   <h1>Plant<br>something<br><em>beautiful.</em></h1>
   <p>A quiet little ritual for the space between what was and what comes next.</p>
   <div class="card note"><small>A CELESTIAL WISH CRAFTED FOR EVERYONE</small><h3>Welcome to the garden, everyone.</h3><p>Every hope belongs under this sky.</p></div></div>
- <div class="card"><small>UNTIL THE FIRST SUNRISE OF 2027</small>
+ <div class="card"><small id="ttl">UNTIL 2027 BEGINS</small>
   <div class="clock"><div><b id="d"></b><small>DAYS</small></div><div><b id="h"></b><small>HOURS</small></div><div><b id="m"></b><small>MINUTES</small></div><div><b id="s"></b><small>SECONDS</small></div></div>
-  <small>January 01 · 00:00:00 UTC</small> <button class="link" id="sim">Simulate the finale</button></div>
+  <small id="foot">January 01 · 12:00 midnight, your time</small> <button class="link" id="sim">Simulate the finale</button> <button class="link" id="peek">Preview 1 January</button>
+  <div id="build" hidden><h3 style="margin:20px 0 8px">You have this time to build it.</h3><p>365 new days. Start small, start today, and make 2027 yours.</p><div style="height:6px;background:var(--line);border-radius:6px;margin:14px 0 6px;overflow:hidden"><i id="yfill" style="display:block;height:100%;width:0;background:var(--gold)"></i></div><small id="yused"></small></div></div>
 </div>
 <section class="part">
  <div class="head"><div><small class="kicker">01 / THE RITUAL</small><h2>Give the dark a little light.</h2></div><p>Press and hold the seed. Stay until it remembers how to bloom.</p></div>
@@ -138,9 +139,14 @@ bits=bits.filter(b=>{const x=b.x,y=b.y;b.vx*=b.drag;b.vy=b.vy*b.drag+b.grav;b.x+
 requestAnimationFrame(frame)}
 const finale=()=>{$('finale').classList.add('open');chime([523,659,784,1047]);crackers()};
 $('sim').onclick=finale;
-const target=Date.UTC(2027,0,1);let waiting=Date.now()<target;
-function tick(){let t=Math.max(0,target-Date.now())/1000|0;$('d').textContent=String(t/86400|0).padStart(3,'0');[['h',t/3600%24],['m',t/60%60],['s',t%60]].forEach(([i,v])=>$(i).textContent=String(v|0).padStart(2,'0'));if(waiting&&!t){waiting=false;finale()}}
+const start27=new Date(2027,0,1).getTime(),end27=new Date(2028,0,1).getTime();let waiting=Date.now()<start27,shift=0;
+function tick(){const now=Date.now()+shift,on=now>=start27,left=Math.max(0,(on?end27:start27)-now);let t=left/1000|0;$('d').textContent=String(t/86400|0).padStart(3,'0');[['h',t/3600%24],['m',t/60%60],['s',t%60]].forEach(([i,v])=>$(i).textContent=String(v|0).padStart(2,'0'));
+$('ttl').textContent=on?(now<end27?'YOUR 2027 · TIME LEFT':'2027 IS COMPLETE'):'UNTIL 2027 BEGINS';$('foot').textContent=on?'Ends December 31 · midnight':'January 01 · 12:00 midnight, your time';$('build').hidden=!on;
+if(on){const used=Math.min(100,(now-start27)/(end27-start27)*100);$('yfill').style.width=used+'%';$('yused').textContent=used.toFixed(2)+'% OF 2027 USED'}
+if(waiting&&Date.now()>=start27){waiting=false;finale()}}
+$('peek').onclick=e=>{shift=shift?0:new Date(2027,0,1,8).getTime()-Date.now();e.target.textContent=shift?'Back to today':'Preview 1 January';tick()};
 tick();setInterval(tick,1000);
+if(new Date().toDateString()===new Date(2027,0,1).toDateString())finale();
 
 const paths=['M250 455V190','M250 385Q200 355 90 340','M250 395Q300 340 445 280','M250 350Q160 320 80 240','M250 320Q340 290 400 230','M250 340Q170 260 125 130','M250 300Q340 220 380 100','M250 370Q340 260 460 70','M250 260Q190 190 180 120','M250 230Q310 170 300 60'];
 const tips=[[110,130],[75,225],[140,75],[210,40],[285,40],[355,70],[390,128],[425,195],[170,165],[320,165],[105,290],[385,260],[250,100],[180,235],[320,228]];
